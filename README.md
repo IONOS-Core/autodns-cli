@@ -102,6 +102,7 @@ Pre-flight verification checks each nameserver:
 - Resolves all A and AAAA records
 - Sends SOA queries to every IP to confirm authoritative answers
 - Warns on missing or unreachable IPv6
+- Verifies in-zone NS records match the command-line NS set
 
 ### Common flags
 
@@ -109,6 +110,7 @@ Pre-flight verification checks each nameserver:
 |------|-------------|
 | `--no-verify` | Skip DNS pre-flight verification |
 | `-J`, `--json` | Output in JSON format |
+| `--debug` | Output full HTTP request and response to stderr |
 | `-v`, `--version` | Show version |
 
 ## API

@@ -90,7 +90,7 @@ func runDelegationUpdate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("updating nameservers: %w", err)
 	}
 
-	out.Success("Delegation update submitted (status: %s, job: %s)", resp.Status.Type, resp.Object.Value)
+	out.Success("Delegation update submitted (status: %s, job: %s, stid: %s)", resp.Status.Type, resp.Object.Value, resp.HeaderSTID)
 
 	out.Result(output.JSONResult{
 		Success:     true,

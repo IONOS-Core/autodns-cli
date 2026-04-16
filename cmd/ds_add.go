@@ -129,7 +129,7 @@ func runDSAdd(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("updating DNSSEC: %w", err)
 	}
 
-	out.Success("DNSSEC update submitted (status: %s, job: %s)", resp.Status.Type, resp.Object.Value)
+	out.Success("DNSSEC update submitted (status: %s, job: %s, stid: %s)", resp.Status.Type, resp.Object.Value, resp.HeaderSTID)
 
 	// Rollover information
 	var rolloverInfo *output.RolloverInfo

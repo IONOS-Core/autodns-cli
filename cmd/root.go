@@ -13,6 +13,7 @@ import (
 var (
 	noVerify bool
 	jsonOut  bool
+	debug    bool
 	version  = "dev"
 )
 
@@ -39,6 +40,7 @@ func Execute() {
 func init() {
 	rootCmd.PersistentFlags().BoolVar(&noVerify, "no-verify", false, "skip DNS pre-flight verification")
 	rootCmd.PersistentFlags().BoolVarP(&jsonOut, "json", "J", false, "output in JSON format")
+	rootCmd.PersistentFlags().BoolVar(&debug, "debug", false, "output full HTTP request and response to stderr")
 }
 
 func newPrinter() *output.Printer {
@@ -53,5 +55,7 @@ func newAPIClient() (*api.Client, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
-	return api.NewClient(cfg.URL, cfg.Username, cfg.Password, cfg.Context), nil
+	client := api.NewClient(cfg.URL, cfg.Username, cfg.Password, cfg.Context)
+	client.Debug = debug
+	return client, nil
 }

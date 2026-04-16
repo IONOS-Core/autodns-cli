@@ -36,7 +36,7 @@ func runDSClear(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("clearing DNSSEC: %w", err)
 	}
 
-	out.Success("All DNSSEC data removed (status: %s, job: %s)", resp.Status.Type, resp.Object.Value)
+	out.Success("All DNSSEC data removed (status: %s, job: %s, stid: %s)", resp.Status.Type, resp.Object.Value, resp.HeaderSTID)
 
 	out.Result(output.JSONResult{
 		Success:     true,

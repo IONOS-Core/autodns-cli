@@ -7,7 +7,7 @@ import (
 
 // GetDomain fetches the current domain state from the AutoDNS API.
 func (c *Client) GetDomain(domain string) (*Domain, error) {
-	data, err := c.doRequest("GET", fmt.Sprintf("/domain/%s", domain), nil)
+	data, _, err := c.doRequest("GET", fmt.Sprintf("/domain/%s", domain), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -28,7 +28,7 @@ func (c *Client) GetDomain(domain string) (*Domain, error) {
 func (c *Client) UpdateDNSSEC(domain string, keys []DNSSecData) (*JobResponse, error) {
 	req := DNSSECUpdateRequest{DNSSecData: keys}
 
-	data, err := c.doRequest("PUT", fmt.Sprintf("/domain/%s/_dnssec", domain), req)
+	data, stid, err := c.doRequest("PUT", fmt.Sprintf("/domain/%s/_dnssec", domain), req)
 	if err != nil {
 		return nil, err
 	}
@@ -37,6 +37,7 @@ func (c *Client) UpdateDNSSEC(domain string, keys []DNSSecData) (*JobResponse, e
 	if err := json.Unmarshal(data, &resp); err != nil {
 		return nil, fmt.Errorf("parsing DNSSEC update response: %w", err)
 	}
+	resp.HeaderSTID = stid
 
 	return &resp, nil
 }
@@ -45,7 +46,7 @@ func (c *Client) UpdateDNSSEC(domain string, keys []DNSSecData) (*JobResponse, e
 func (c *Client) UpdateNameservers(domain string, nameservers []Nameserver) (*JobResponse, error) {
 	req := DomainUpdateRequest{NameServers: nameservers}
 
-	data, err := c.doRequest("PUT", fmt.Sprintf("/domain/%s", domain), req)
+	data, stid, err := c.doRequest("PUT", fmt.Sprintf("/domain/%s", domain), req)
 	if err != nil {
 		return nil, err
 	}
@@ -54,6 +55,7 @@ func (c *Client) UpdateNameservers(domain string, nameservers []Nameserver) (*Jo
 	if err := json.Unmarshal(data, &resp); err != nil {
 		return nil, fmt.Errorf("parsing nameserver update response: %w", err)
 	}
+	resp.HeaderSTID = stid
 
 	return &resp, nil
 }

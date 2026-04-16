@@ -61,6 +61,8 @@ type JobResponse struct {
 	Status   Status     `json:"status"`
 	Object   ObjectInfo `json:"object"`
 	Messages []Message  `json:"messages"`
+	// HeaderSTID is the X-Domainrobot-Stid from the HTTP response header.
+	HeaderSTID string `json:"-"`
 }
 
 // DomainInfoResponse represents the API response for domain info queries.
@@ -68,4 +70,6 @@ type DomainInfoResponse struct {
 	STID   string   `json:"stid"`
 	Status Status   `json:"status"`
 	Data   []Domain `json:"data"`
+	// HeaderSTID is the X-Domainrobot-Stid from the HTTP response header.
+	HeaderSTID string `json:"-"`
 }

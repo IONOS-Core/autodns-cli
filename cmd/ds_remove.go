@@ -93,7 +93,7 @@ func runDSRemove(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("updating DNSSEC: %w", err)
 	}
 
-	out.Success("DNSSEC update submitted (status: %s, job: %s)", resp.Status.Type, resp.Object.Value)
+	out.Success("DNSSEC update submitted (status: %s, job: %s, stid: %s)", resp.Status.Type, resp.Object.Value, resp.HeaderSTID)
 	out.Info("Remaining keys:")
 	for _, k := range remaining {
 		out.Info("  algorithm=%d flags=%d", k.Algorithm, k.Flags)

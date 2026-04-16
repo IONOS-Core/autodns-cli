@@ -97,11 +97,18 @@ func VerifyDNSKEYInZone(domain string, algorithm, flags, protocol int, publicKey
 	return result, nil
 }
 
-// VerifyDelegation checks that each nameserver serves the zone authoritatively.
+// VerifyDelegation checks that each nameserver serves the zone authoritatively
+// and that the in-zone NS records match the provided nameserver set.
 // Returns warnings for IPv6 issues but fails on IPv4 failures or CNAMEs.
 func VerifyDelegation(domain string, nameservers []string) (*VerifyResult, error) {
 	result := &VerifyResult{Passed: true}
 	fqdn := mdns.Fqdn(domain)
+
+	// Build normalized set of expected NS names
+	expectedNS := make(map[string]bool, len(nameservers))
+	for _, ns := range nameservers {
+		expectedNS[strings.ToLower(mdns.Fqdn(ns))] = true
+	}
 
 	for _, ns := range nameservers {
 		nsFQDN := mdns.Fqdn(ns)
@@ -160,7 +167,86 @@ func VerifyDelegation(domain string, nameservers []string) (*VerifyResult, error
 		}
 	}
 
+	// 5. Verify in-zone NS records match the command-line set
+	inZoneNS, queryNS, err := getInZoneNS(fqdn, nameservers)
+	if err != nil {
+		result.Warnings = append(result.Warnings,
+			fmt.Sprintf("could not query in-zone NS records: %v", err))
+	} else {
+		inZoneSet := make(map[string]bool, len(inZoneNS))
+		for _, ns := range inZoneNS {
+			inZoneSet[strings.ToLower(ns)] = true
+		}
+
+		// Check for NS in zone but not on command line
+		for ns := range inZoneSet {
+			if !expectedNS[ns] {
+				result.Passed = false
+				result.Details = append(result.Details,
+					fmt.Sprintf("FAIL in-zone NS %s (from %s) not in command-line NS set", ns, queryNS))
+			}
+		}
+
+		// Check for NS on command line but not in zone
+		for ns := range expectedNS {
+			if !inZoneSet[ns] {
+				result.Passed = false
+				result.Details = append(result.Details,
+					fmt.Sprintf("FAIL command-line NS %s not found in zone NS records (from %s)", ns, queryNS))
+			}
+		}
+
+		if len(inZoneSet) > 0 && setsEqual(expectedNS, inZoneSet) {
+			result.Details = append(result.Details,
+				fmt.Sprintf("OK   in-zone NS records match command-line NS set (%d nameservers)", len(inZoneSet)))
+		}
+	}
+
 	return result, nil
+}
+
+// getInZoneNS queries the NS RRset for a zone from one of the provided nameservers.
+// Returns the list of NS names and which server was queried.
+func getInZoneNS(fqdn string, nameservers []string) ([]string, string, error) {
+	for _, ns := range nameservers {
+		addrs, err := resolveHost(ns)
+		if err != nil {
+			continue
+		}
+		for _, addr := range addrs {
+			msg := new(mdns.Msg)
+			msg.SetQuestion(fqdn, mdns.TypeNS)
+
+			client := &mdns.Client{Timeout: dnsTimeout}
+			resp, _, err := client.Exchange(msg, net.JoinHostPort(addr, "53"))
+			if err != nil {
+				continue
+			}
+
+			var nsList []string
+			for _, rr := range resp.Answer {
+				if nsRR, ok := rr.(*mdns.NS); ok {
+					nsList = append(nsList, strings.ToLower(nsRR.Ns))
+				}
+			}
+			if len(nsList) > 0 {
+				return nsList, fmt.Sprintf("%s (%s)", ns, addr), nil
+			}
+		}
+	}
+	return nil, "", fmt.Errorf("no nameserver returned NS records for %s", fqdn)
+}
+
+func setsEqual(a, b map[string]bool) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k := range a {
+		if !b[k] {
+			return false
+		}
+	}
+	return true
 }
 
 // GetDSTTL queries the parent zone for DS records and returns the TTL.
