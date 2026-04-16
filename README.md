@@ -97,6 +97,15 @@ autodns-cli delegation update example.com \
   --ns ns2.newprovider.com
 ```
 
+Glue records (required when nameservers are under the delegated zone) can be
+provided inline with the hostname:
+
+```bash
+autodns-cli delegation update example.com \
+  --ns "ns1.example.com 192.0.2.1 2001:db8::1" \
+  --ns "ns2.example.com 192.0.2.2 2001:db8::2"
+```
+
 Pre-flight verification checks each nameserver:
 - Rejects CNAME nameservers
 - Resolves all A and AAAA records

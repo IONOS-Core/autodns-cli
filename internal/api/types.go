@@ -10,7 +10,8 @@ type DNSSecData struct {
 
 // Nameserver represents a nameserver entry for the AutoDNS API.
 type Nameserver struct {
-	Name string `json:"name"`
+	Name        string   `json:"name"`
+	IPAddresses []string `json:"ipAddresses,omitempty"`
 }
 
 // Domain represents the domain object in the AutoDNS API.
